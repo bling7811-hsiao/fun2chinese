@@ -1,0 +1,7 @@
+{
+  "name": "muedo-e20pro-website",
+  "private": true,
+  "engines": {
+    "node": "18"
+  }
+}
