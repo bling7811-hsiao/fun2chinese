@@ -13,13 +13,8 @@ function createOrderNumber() {
   return `E20P${timestamp}${random}`;
 }
 
-function getAddonPrices() {
-  return new Map([
-    ["音量增強耳擴組", 399],
-    ["透明鏡框", 299],
-    ["磁吸充電線", 199],
-    ["高低鼻墊組", 149],
-  ]);
+function getFreeAddons() {
+  return ["音量增強耳擴組", "透明鏡框", "磁吸充電線", "高低鼻墊組"];
 }
 
 export default async (request: Request) => {
@@ -43,13 +38,13 @@ export default async (request: Request) => {
       return jsonResponse({ error: "商品數量不正確" }, 400);
     }
 
-    const addonPrices = getAddonPrices();
-    if (requestedAddons.some((addon) => !addonPrices.has(addon))) {
-      return jsonResponse({ error: "加購商品資料不正確" }, 400);
+    const freeAddons = getFreeAddons();
+    if (requestedAddons.some((addon) => !freeAddons.includes(addon))) {
+      return jsonResponse({ error: "贈品資料不正確" }, 400);
     }
 
-    const uniqueAddons = [...new Set(requestedAddons)];
-    const amount = 3141 * quantity + uniqueAddons.reduce((sum, addon) => sum + (addonPrices.get(addon) || 0), 0);
+    const uniqueAddons = freeAddons;
+    const amount = 3141 * quantity;
     const orderNumber = createOrderNumber();
     const itemName = [
       `MUEDO E20Pro 音樂太陽眼鏡 x${quantity}`,

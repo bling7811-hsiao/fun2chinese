@@ -6,7 +6,7 @@
 const CONFIG = {
   BASE_PRICE: 3490,        // 原價
   FIRST_BUY_PRICE: 3141,   // 首購9折價（3490 * 0.9）
-  PROMO_END: "2026-07-15T23:59:59+08:00", // 首購優惠倒數截止時間
+  PROMO_END: "2026-07-21T23:59:59+08:00", // 2026/7/14 起重新倒數七天
 };
 
 // ---- 倒數計時 ----
@@ -73,21 +73,23 @@ function initFAQ() {
   });
 }
 
-// ---- 加購配件計價 + 訂購總金額 ----
-const state = { qty: 1, addons: new Map() };
+// ---- 首購免費贈品 + 訂購總金額 ----
+const FREE_ADDONS = ["音量增強耳擴組", "透明鏡框", "磁吸充電線", "高低鼻墊組"];
+const state = {
+  qty: 1,
+  addons: new Map(FREE_ADDONS.map(name => [name, { name, price: 0 }])),
+};
 
 function formatPrice(n) {
   return "$" + n.toLocaleString("zh-TW");
 }
 
 function calcTotal() {
-  const addonTotal = Array.from(state.addons.values()).reduce((sum, a) => sum + a.price, 0);
-  const total = CONFIG.FIRST_BUY_PRICE * state.qty + addonTotal;
-  return { addonTotal, total };
+  return CONFIG.FIRST_BUY_PRICE * state.qty;
 }
 
 function renderTotal() {
-  const { addonTotal, total } = calcTotal();
+  const total = calcTotal();
   const orderTotalEl = document.getElementById("order-total");
   const modalTotalEl = document.getElementById("modal-total");
   const addonRow = document.getElementById("addon-summary-row");
@@ -97,10 +99,10 @@ function renderTotal() {
   if (orderTotalEl) orderTotalEl.textContent = formatPrice(total);
   if (modalTotalEl) modalTotalEl.textContent = formatPrice(total);
 
-  if (addonTotal > 0) {
+  if (state.addons.size > 0) {
     addonRow.style.display = "flex";
-    addonAmt.textContent = "+" + formatPrice(addonTotal);
-    addonLabel.textContent = `加購配件 x${state.addons.size}`;
+    addonAmt.textContent = "免費";
+    addonLabel.textContent = `首購免費贈品 x${state.addons.size}`;
   } else if (addonRow) {
     addonRow.style.display = "none";
   }
@@ -117,24 +119,6 @@ function initQtyStepper() {
     state.qty = Math.min(10, state.qty + 1);
     val.textContent = state.qty;
     renderTotal();
-  });
-}
-
-function initAddons() {
-  document.querySelectorAll("[data-addon]").forEach(card => {
-    const checkbox = card.querySelector('input[type="checkbox"]');
-    card.addEventListener("click", (e) => {
-      if (e.target.tagName !== "INPUT") checkbox.checked = !checkbox.checked;
-      const id = card.dataset.name;
-      if (checkbox.checked) {
-        card.classList.add("selected");
-        state.addons.set(id, { name: id, price: Number(card.dataset.price) });
-      } else {
-        card.classList.remove("selected");
-        state.addons.delete(id);
-      }
-      renderTotal();
-    });
   });
 }
 
@@ -234,7 +218,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initReveal();
   initFAQ();
   initQtyStepper();
-  initAddons();
   initOrderModal();
   renderTotal();
 });

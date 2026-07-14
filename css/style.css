@@ -483,7 +483,7 @@ p { margin: 0; }
 .ncc-badge .label { font-size: 13px; opacity: 0.75; font-family: var(--font-mono); }
 .ncc-badge .value { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--sun); }
 
-/* ---------- 加購配件 ---------- */
+/* ---------- 首購免費贈品 ---------- */
 .addon-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -494,17 +494,36 @@ p { margin: 0; }
   border: 1.5px solid var(--paper-dim);
   border-radius: var(--radius-m);
   padding: 16px;
-  cursor: pointer;
+  text-align: center;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .addon-card:hover { border-color: var(--teal); }
-.addon-card.selected { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(62,111,196,0.18); }
-.addon-card img { border-radius: var(--radius-s); aspect-ratio: 1; object-fit: cover; margin-bottom: 12px; background: var(--paper-dim); }
+.addon-card img {
+  width: 94%;
+  border-radius: var(--radius-s);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center;
+  margin: 0 auto 14px;
+  background: var(--paper-dim);
+}
 .addon-card .name { font-weight: 700; font-size: 15px; }
-.addon-card .price { font-family: var(--font-mono); color: var(--teal-dark); font-weight: 700; margin-top: 6px; font-size: 14px; }
-.addon-card .check {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12px; color: var(--ink-soft); margin-top: 10px;
+.addon-card .price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 9px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.original-price { color: var(--ink-soft); text-decoration: line-through; }
+.gift-badge {
+  color: var(--teal-dark);
+  background: rgba(62,111,196,0.12);
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-weight: 700;
 }
 @media (max-width: 860px) {
   .addon-grid { grid-template-columns: repeat(2, 1fr); }
