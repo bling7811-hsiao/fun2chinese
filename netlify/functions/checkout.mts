@@ -76,7 +76,7 @@ export default async (request: Request) => {
     try {
       sheetResponse = await fetch(sheetWebhookUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
         signal: AbortSignal.timeout(10000),
         body: JSON.stringify({
           spreadsheetId: targetSpreadsheetId,
@@ -98,12 +98,17 @@ export default async (request: Request) => {
       return jsonResponse({ error: "訂單未能同步至 Google 試算表，請稍後再試" }, 502);
     }
 
-    const sheetResult = await sheetResponse.json().catch(() => null);
-    if (
-      !sheetResponse.ok ||
-      sheetResult?.result !== "ok" ||
-      sheetResult?.spreadsheetId !== targetSpreadsheetId
-    ) {
+    const sheetText = await sheetResponse.text();
+    const sheetResult = (() => {
+      try {
+        return JSON.parse(sheetText);
+      } catch {
+        return null;
+      }
+    })();
+    const sheetReportedError = sheetResult?.result && sheetResult.result !== "ok";
+    const sheetIdMismatch = sheetResult?.spreadsheetId && sheetResult.spreadsheetId !== targetSpreadsheetId;
+    if (!sheetResponse.ok || sheetReportedError || sheetIdMismatch) {
       return jsonResponse({ error: "訂單未能同步至 Google 試算表，請稍後再試" }, 502);
     }
 
@@ -114,6 +119,15 @@ export default async (request: Request) => {
     return jsonResponse({
       orderNumber,
       amount,
+      order: {
+        buyerName,
+        buyerPhone,
+        buyerEmail,
+        buyerAddress,
+        quantity,
+        addons: uniqueAddons,
+        itemName,
+      },
       bank: {
         name: "LINE Bank 連線商業銀行",
         code: "824",

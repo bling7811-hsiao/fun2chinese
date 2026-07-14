@@ -84,6 +84,31 @@ function formatPrice(n) {
   return "$" + n.toLocaleString("zh-TW");
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#039;",
+  })[character]);
+}
+
+function createOrderEmailLink(subject, order) {
+  const body = [
+    `訂單編號：${order.orderNumber || "待客服確認"}`,
+    `姓名：${order.buyerName}`,
+    `電話：${order.buyerPhone}`,
+    `Email：${order.buyerEmail}`,
+    `地址：${order.buyerAddress}`,
+    `商品：MUEDO E20Pro 音樂太陽眼鏡 x${order.quantity}`,
+    `贈品：${order.addons.join("、")}`,
+    `金額：${formatPrice(order.amount)}`,
+  ].join("\n");
+
+  return `mailto:bling7811@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 function calcTotal() {
   return CONFIG.FIRST_BUY_PRICE * state.qty;
 }
@@ -167,7 +192,19 @@ function initOrderModal() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "訂單送出失敗");
 
-      const { orderNumber, amount, bank } = result;
+      const { orderNumber, amount, bank, order } = result;
+      const confirmedOrder = {
+        orderNumber,
+        amount,
+        buyerName: order?.buyerName || payload.buyerName,
+        buyerPhone: order?.buyerPhone || payload.buyerPhone,
+        buyerEmail: order?.buyerEmail || payload.buyerEmail,
+        buyerAddress: order?.buyerAddress || payload.buyerAddress,
+        quantity: order?.quantity || payload.qty,
+        addons: order?.addons || payload.addons,
+      };
+      const backupMailLink = createOrderEmailLink(`MUEDO E20Pro 訂單－${orderNumber}`, confirmedOrder);
+      const giftText = confirmedOrder.addons.join("、");
 
       form.innerHTML = `
         <div style="padding:12px 0">
@@ -175,6 +212,19 @@ function initOrderModal() {
             <div style="font-size:40px;margin-bottom:8px">✅</div>
             <h3 style="margin-bottom:6px">資料已同步，請完成匯款</h3>
             <p class="lede" style="margin:0 auto">訂單編號 <strong>${orderNumber}</strong></p>
+          </div>
+
+          <div class="confirmation-card">
+            <div class="confirmation-card-title">訂單與收件資料</div>
+            <dl class="confirmation-list">
+              <div><dt>收件人</dt><dd>${escapeHtml(confirmedOrder.buyerName)}</dd></div>
+              <div><dt>手機</dt><dd>${escapeHtml(confirmedOrder.buyerPhone)}</dd></div>
+              <div><dt>Email</dt><dd>${escapeHtml(confirmedOrder.buyerEmail)}</dd></div>
+              <div class="full"><dt>收件地址</dt><dd>${escapeHtml(confirmedOrder.buyerAddress)}</dd></div>
+              <div><dt>商品數量</dt><dd>E20Pro × ${escapeHtml(confirmedOrder.quantity)}</dd></div>
+              <div><dt>訂單金額</dt><dd>${formatPrice(amount)}</dd></div>
+              <div class="full"><dt>首購贈品</dt><dd>${escapeHtml(giftText)}</dd></div>
+            </dl>
           </div>
 
           <div style="background:var(--paper-dim);border-radius:var(--radius-m);padding:20px;margin-bottom:16px">
@@ -199,9 +249,20 @@ function initOrderModal() {
             <a href="mailto:bling7811@gmail.com" style="color:var(--teal)">bling7811@gmail.com</a>
             以加速確認，我們確認入帳後將盡快安排出貨。
           </p>
+          <a class="order-backup-link" href="${backupMailLink}">用 Email 備份這份訂單資料</a>
         </div>`;
     } catch (err) {
-      errorEl.textContent = err.message || "送出失敗，請確認網路連線後再試一次。";
+      const backupMailLink = createOrderEmailLink("MUEDO E20Pro 訂單資料補寄", {
+        amount: CONFIG.FIRST_BUY_PRICE * payload.qty,
+        buyerName: payload.buyerName,
+        buyerPhone: payload.buyerPhone,
+        buyerEmail: payload.buyerEmail,
+        buyerAddress: payload.buyerAddress,
+        quantity: payload.qty,
+        addons: payload.addons,
+      });
+      errorEl.innerHTML = `${escapeHtml(err.message || "送出失敗，請確認網路連線後再試一次。")}<br>
+        <a href="${backupMailLink}">若持續失敗，可用 Email 補寄訂單資料</a>`;
       errorEl.classList.add("show");
       submitBtn.disabled = false;
       submitBtn.textContent = "送出訂單 →";
