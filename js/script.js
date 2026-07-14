@@ -173,18 +173,15 @@ function initOrderModal() {
         <div style="padding:12px 0">
           <div style="text-align:center;margin-bottom:20px">
             <div style="font-size:40px;margin-bottom:8px">✅</div>
-            <h3 style="margin-bottom:6px">訂單已成立，請完成匯款</h3>
+            <h3 style="margin-bottom:6px">資料已同步，請完成匯款</h3>
             <p class="lede" style="margin:0 auto">訂單編號 <strong>${orderNumber}</strong></p>
           </div>
 
           <div style="background:var(--paper-dim);border-radius:var(--radius-m);padding:20px;margin-bottom:16px">
+            <div style="font-weight:800;font-size:16px;margin-bottom:10px">LINE Bank 銀行帳戶</div>
             <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08)">
               <span style="color:var(--ink-soft);font-size:14px">銀行</span>
-              <strong>${bank.name}</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08)">
-              <span style="color:var(--ink-soft);font-size:14px">銀行代碼</span>
-              <strong style="font-family:var(--font-mono)">${bank.code}（總行 ${bank.headOfficeCode}）</strong>
+              <strong>LINE Bank ${bank.code} 連線商業銀行（總行 ${bank.headOfficeCode}）</strong>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08)">
               <span style="color:var(--ink-soft);font-size:14px">匯款帳號</span>

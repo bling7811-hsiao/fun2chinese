@@ -20,31 +20,9 @@
 
 在該試算表依序操作：
 
-1. 第一列建立欄位：`時間`、`訂單編號`、`狀態`、`姓名`、`電話`、`Email`、`地址`、`商品`、`金額`。
+1. 保留第一個工作表；工作表可以是空白，首次收到訂單時會自動建立欄位標題。
 2. 開啟「擴充功能 → Apps Script」。
-3. 貼上以下程式並部署為網頁應用程式，執行身分選擇自己，存取權限選擇所有人。
-
-```javascript
-function doPost(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  const data = JSON.parse(e.postData.contents);
-
-  sheet.appendRow([
-    new Date(),
-    data.merchantTradeNo || "",
-    data.status || "",
-    data.buyerName || "",
-    data.buyerPhone || "",
-    data.buyerEmail || "",
-    data.buyerAddress || "",
-    data.itemName || "",
-    data.amount || "",
-  ]);
-
-  return ContentService.createTextOutput(JSON.stringify({ result: "ok" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-```
+3. 將 `google-apps-script/Code.gs` 的內容貼入 Apps Script，並部署為網頁應用程式；執行身分選擇自己，存取權限選擇所有人。
 
 4. 將部署後取得、以 `/exec` 結尾的網址設定為 Netlify 環境變數 `GOOGLE_SHEET_WEBHOOK_URL`。
 
@@ -53,6 +31,8 @@ netlify env:set GOOGLE_SHEET_WEBHOOK_URL "你的 Apps Script 網頁應用程式�
 ```
 
 請勿把 Apps Script 網址直接放進前端 JavaScript 或提交到版本庫。
+
+結帳函式會驗證 Apps Script 回傳的試算表 ID。只有確認訂單已寫入上述指定試算表後，網頁才會向客戶顯示訂單成立與 LINE Bank 匯款資料。
 
 ## 資料保存
 

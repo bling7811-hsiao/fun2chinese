@@ -17,6 +17,10 @@ function getFreeAddons() {
   return ["音量增強耳擴組", "透明鏡框", "磁吸充電線", "高低鼻墊組"];
 }
 
+function getTargetSpreadsheetId() {
+  return "1ouqQmbhAENDQ404xz2FKArzLNdb3YgL7pWPdkWmJEHU";
+}
+
 export default async (request: Request) => {
   if (request.method !== "POST") {
     return jsonResponse({ error: "僅接受 POST 請求" }, 405);
@@ -36,6 +40,11 @@ export default async (request: Request) => {
     }
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
       return jsonResponse({ error: "商品數量不正確" }, 400);
+    }
+
+    const sheetWebhookUrl = Netlify.env.get("GOOGLE_SHEET_WEBHOOK_URL");
+    if (!sheetWebhookUrl) {
+      return jsonResponse({ error: "訂單系統尚未完成 Google 試算表連線，請聯絡客服" }, 503);
     }
 
     const freeAddons = getFreeAddons();
@@ -62,28 +71,39 @@ export default async (request: Request) => {
       )
     `;
 
-    const sheetWebhookUrl = Netlify.env.get("GOOGLE_SHEET_WEBHOOK_URL");
-    if (!sheetWebhookUrl) {
-      return jsonResponse({ error: "訂單系統尚未完成 Google 試算表設定，請聯絡客服" }, 503);
+    const targetSpreadsheetId = getTargetSpreadsheetId();
+    let sheetResponse: Response;
+    try {
+      sheetResponse = await fetch(sheetWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({
+          spreadsheetId: targetSpreadsheetId,
+          submittedAt: new Date().toISOString(),
+          merchantTradeNo: orderNumber,
+          status: "待匯款確認",
+          buyerName,
+          buyerPhone,
+          buyerEmail,
+          buyerAddress,
+          quantity,
+          addons: uniqueAddons,
+          itemName,
+          amount,
+        }),
+      });
+    } catch (error) {
+      console.error("Google 試算表同步連線失敗", error);
+      return jsonResponse({ error: "訂單未能同步至 Google 試算表，請稍後再試" }, 502);
     }
 
-    const sheetResponse = await fetch(sheetWebhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        merchantTradeNo: orderNumber,
-        status: "待匯款確認",
-        buyerName,
-        buyerPhone,
-        buyerEmail,
-        buyerAddress,
-        itemName,
-        amount,
-      }),
-    });
-
     const sheetResult = await sheetResponse.json().catch(() => null);
-    if (!sheetResponse.ok || sheetResult?.result !== "ok") {
+    if (
+      !sheetResponse.ok ||
+      sheetResult?.result !== "ok" ||
+      sheetResult?.spreadsheetId !== targetSpreadsheetId
+    ) {
       return jsonResponse({ error: "訂單未能同步至 Google 試算表，請稍後再試" }, 502);
     }
 
