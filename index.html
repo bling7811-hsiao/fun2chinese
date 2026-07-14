@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MUEDO E20Pro｜開放式聆聽音樂太陽眼鏡・台灣首發</title>
 <meta name="description" content="MUEDO E20Pro 開放式聆聽音樂太陽眼鏡，太陽眼鏡＋藍牙耳機二合一，IPX4防水、UV400抗紫外線、續航8-10小時，台灣首發首購7天限定9折。">
+<link rel="canonical" href="https://fun2chinese.netlify.app/">
+<meta property="og:url" content="https://fun2chinese.netlify.app/">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -312,7 +315,7 @@
     <div class="section-head center reveal" style="max-width:520px">
       <div class="eyebrow" style="justify-content:center">首購限定</div>
       <h2>準備好了嗎？</h2>
-      <p class="lede mt-16" style="margin-left:auto;margin-right:auto;color:rgba(245,244,241,.72)">首購 7 天限定 9 折，優惠結束後恢復原價，綠界金流安全結帳。</p>
+      <p class="lede mt-16" style="margin-left:auto;margin-right:auto;color:rgba(245,244,241,.72)">首購 7 天限定 9 折，優惠結束後恢復原價，送出訂單後顯示匯款資訊。</p>
     </div>
     <div class="order-card reveal">
       <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px">
@@ -345,9 +348,10 @@
         <span class="n" id="order-total">$3,141</span>
       </div>
 
-      <button class="btn btn-primary btn-block" data-open-order>使用綠界金流結帳 →</button>
+      <button class="btn btn-primary btn-block" data-open-order>立即訂購 →</button>
       <div class="trust-row">
-        <span>🔒 綠界科技 ECPay 安全金流</span>
+        <span>🔒 資料加密傳輸</span>
+        <span>🏦 送出後顯示匯款帳號</span>
         <span>🛡️ 一年保固</span>
       </div>
     </div>
@@ -400,6 +404,22 @@
         <li><a href="#faq">常見問題</a></li>
       </ul>
     </div>
+
+    <div class="contact-card">
+      <div class="contact-icons" aria-label="商品特色">
+        <span title="太陽眼鏡">🕶️</span>
+        <span title="藍牙連線">📶</span>
+        <span title="防水防汗">💧</span>
+        <span title="長效續航">🔋</span>
+        <span title="免持通話">📞</span>
+      </div>
+      <div class="contact-info">
+        <div>✉️ 綠界賣家驗證信箱：<a href="mailto:bling7811@gmail.com">bling7811@gmail.com</a></div>
+        <div>🕐 客服時間：週一～週日 24 小時</div>
+        <div>🌐 官方銷售網站：<a href="https://fun2chinese.netlify.app/">fun2chinese.netlify.app</a></div>
+      </div>
+    </div>
+
     <p>台灣總代理－樂妍國際。NCC 認證字號 CCAH26LP2640T0（型號 E20Pro）。本頁面商品圖片可能因拍攝與螢幕顯示產生色差，請依實際供貨樣式為準。© 樂妍國際 MUEDO E20Pro. All rights reserved.</p>
   </div>
 </footer>
@@ -410,7 +430,7 @@
     <div class="modal-inner">
       <button class="modal-close" data-close-order aria-label="關閉">×</button>
       <h3>確認訂單資訊</h3>
-      <p class="lede">送出後將導向綠界科技 ECPay 安全付款頁面完成結帳。</p>
+      <p class="lede">送出後會顯示 LINE Bank 匯款帳號，請保留匯款憑證以便核對。</p>
       <form id="order-form">
         <div class="field">
           <label for="name">收件人姓名</label>
@@ -432,8 +452,8 @@
           <span>訂單金額</span>
           <span class="amt" id="modal-total">$3,141</span>
         </div>
-        <button type="submit" class="btn btn-primary btn-block mt-16">前往綠界付款 →</button>
-        <p class="modal-error" id="modal-error">結帳服務尚未連接後端，請參考 server/ 目錄完成綠界科技串接。</p>
+        <button type="submit" class="btn btn-primary btn-block mt-16">送出訂單 →</button>
+        <p class="modal-error" id="modal-error" role="alert"></p>
       </form>
     </div>
   </div>

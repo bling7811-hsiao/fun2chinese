@@ -2,6 +2,9 @@
   "name": "muedo-e20pro-website",
   "private": true,
   "engines": {
-    "node": "18"
+    "node": ">=20.6.1"
+  },
+  "dependencies": {
+    "@netlify/database": "^1.1.0"
   }
 }
