@@ -8,14 +8,3 @@
 
 [functions]
   node_bundler = "esbuild"
-
-# 讓網頁上的 /api/checkout 自動轉發到對應的 function
-[[redirects]]
-  from = "/api/checkout"
-  to = "/.netlify/functions/checkout"
-  status = 200
-
-[[redirects]]
-  from = "/api/ecpay/notify"
-  to = "/.netlify/functions/ecpay-notify"
-  status = 200
